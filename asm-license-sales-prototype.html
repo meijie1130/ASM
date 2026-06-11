@@ -1,0 +1,1187 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>攻击面管理 - 授权展示小组件</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --panel-soft: #f9fbff;
+      --line: #dbe3ef;
+      --line-soft: #edf1f7;
+      --text: #172033;
+      --muted: #647086;
+      --blue: #1769e0;
+      --blue-soft: #e8f1ff;
+      --red: #d92d20;
+      --red-soft: #fff0ed;
+      --amber: #b45f06;
+      --amber-soft: #fff6e5;
+      --green: #138a52;
+      --green-soft: #eaf8f0;
+      --shadow: 0 10px 28px rgba(20, 35, 64, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      font-size: 14px;
+      letter-spacing: 0;
+    }
+
+    button, input, select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 216px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background: #121826;
+      color: #cbd5e1;
+      padding: 18px 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px 18px;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 750;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      background: #2563eb;
+      font-size: 13px;
+    }
+
+    .nav-title {
+      margin: 18px 10px 8px;
+      color: #7f8ca3;
+      font-size: 12px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 36px;
+      padding: 0 10px;
+      border-radius: 6px;
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+
+    .nav-item.active {
+      background: rgba(37, 99, 235, 0.22);
+      color: #fff;
+    }
+
+    .nav-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.75;
+    }
+
+    .main {
+      min-width: 0;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+    }
+
+    .crumb {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 32px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--text);
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .btn.primary {
+      border-color: var(--blue);
+      background: var(--blue);
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(23, 105, 224, 0.2);
+    }
+
+    .btn.link {
+      min-height: 28px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--blue);
+      box-shadow: none;
+    }
+
+    .content {
+      padding: 24px;
+    }
+
+    .page-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(310px, 26%);
+      gap: 16px;
+      align-items: start;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.35;
+      font-weight: 780;
+    }
+
+    .sub {
+      margin-top: 8px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .head-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .tag.red {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .tag.amber {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .tag.green {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .tag.blue {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .license-widget {
+      align-self: start;
+      border: 1px solid #cbd9ee;
+      border-top: 3px solid var(--blue);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: var(--shadow);
+    }
+
+    .license-head {
+      position: relative;
+      padding: 12px 14px 12px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .service-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .service-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .service-title {
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 780;
+      white-space: nowrap;
+    }
+
+    .service-pill {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 2px;
+      background: #e9f7ed;
+      color: #16803a;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .edition-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 3px;
+      background: #eef2ff;
+      color: #4f5fd7;
+      font-size: 12px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .edition-badge::before {
+      content: "";
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      background: linear-gradient(135deg, #7c8cff, #c8d0ff);
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.65);
+    }
+
+    .config-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .config-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 30px;
+      padding: 0 10px;
+      border: 1px solid var(--blue);
+      border-radius: 4px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    .config-trigger::after {
+      content: "";
+      width: 7px;
+      height: 7px;
+      transform: rotate(45deg) translateY(-2px);
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+    }
+
+    .config-menu {
+      position: absolute;
+      top: 78px;
+      left: 14px;
+      z-index: 14;
+      display: none;
+      min-width: 116px;
+      padding: 6px 0;
+      border: 1px solid #d9dee8;
+      border-radius: 3px;
+      background: #fff;
+      box-shadow: 0 8px 22px rgba(20, 35, 64, 0.16);
+    }
+
+    .config-menu.show {
+      display: block;
+    }
+
+    .config-menu button {
+      display: block;
+      width: 100%;
+      height: 34px;
+      padding: 0 18px;
+      border: 0;
+      background: #fff;
+      color: #344054;
+      text-align: left;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .config-menu button:hover {
+      background: #f5f8ff;
+      color: var(--blue);
+    }
+
+    .renew-btn {
+      height: 30px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: #fff;
+      color: #344054;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .renew-btn:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .license-body {
+      padding: 12px 14px 14px;
+    }
+
+    .license-main {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: end;
+      margin-bottom: 10px;
+    }
+
+    .license-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .info-icon {
+      position: relative;
+      display: inline-grid;
+      place-items: center;
+      width: 16px;
+      height: 16px;
+      border: 1px solid #9aa7ba;
+      border-radius: 50%;
+      color: #7b8798;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .info-icon::after {
+      content: attr(data-tip);
+      position: absolute;
+      right: 50%;
+      bottom: calc(100% + 8px);
+      z-index: 12;
+      display: none;
+      width: 238px;
+      padding: 8px 10px;
+      transform: translateX(50%);
+      border: 1px solid #c9d4e5;
+      border-radius: 6px;
+      background: #172033;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.45;
+      white-space: normal;
+      box-shadow: 0 10px 24px rgba(20, 35, 64, 0.18);
+    }
+
+    .info-icon:hover::after {
+      display: block;
+    }
+
+    .license-count {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      margin-top: 8px;
+      white-space: nowrap;
+    }
+
+    .license-count strong {
+      font-size: 30px;
+      line-height: 1.1;
+      font-weight: 800;
+    }
+
+    .license-count em {
+      color: var(--muted);
+      font-size: 24px;
+      font-style: normal;
+      font-weight: 720;
+    }
+
+    .license-count .info-icon {
+      top: -2px;
+      flex: 0 0 auto;
+      align-self: center;
+    }
+
+    .full-protect {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      align-self: center;
+      margin-left: 4px;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .switch {
+      position: relative;
+      width: 34px;
+      height: 20px;
+      border: 0;
+      border-radius: 999px;
+      background: #16a34a;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.04);
+    }
+
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 17px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 4px rgba(20, 35, 64, 0.22);
+    }
+
+    .protect-tip {
+      position: absolute;
+      right: -72px;
+      bottom: calc(100% + 12px);
+      z-index: 12;
+      display: none;
+      width: 376px;
+      padding: 14px 16px;
+      border: 1px solid #d7dce5;
+      border-radius: 6px;
+      background: #fff;
+      color: #394150;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.8;
+      white-space: normal;
+      box-shadow: 0 12px 32px rgba(20, 35, 64, 0.18);
+    }
+
+    .protect-tip::after {
+      content: "";
+      position: absolute;
+      right: 118px;
+      bottom: -8px;
+      width: 14px;
+      height: 14px;
+      transform: rotate(45deg);
+      border-right: 1px solid #d7dce5;
+      border-bottom: 1px solid #d7dce5;
+      background: #fff;
+    }
+
+    .full-protect:hover .protect-tip,
+    .full-protect:focus-within .protect-tip {
+      display: block;
+    }
+
+    .widget-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .collapse-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 28px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--blue);
+      font-weight: 700;
+    }
+
+    .chevron {
+      display: inline-block;
+      transition: transform 0.18s ease;
+    }
+
+    .license-widget.expanded .chevron {
+      transform: rotate(180deg);
+    }
+
+    .trend-panel {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line-soft);
+    }
+
+    .license-widget.expanded .trend-panel {
+      display: block;
+    }
+
+    .trend-tabs {
+      display: inline-flex;
+      overflow: hidden;
+      margin-bottom: 8px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+    }
+
+    .trend-tabs button {
+      height: 26px;
+      min-width: 52px;
+      border: 0;
+      border-right: 1px solid var(--line);
+      background: #fff;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .trend-tabs button:last-child {
+      border-right: 0;
+    }
+
+    .trend-tabs button.active {
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-weight: 750;
+    }
+
+    .chart {
+      width: 100%;
+      height: 116px;
+      display: block;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .overview-card,
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: 0 8px 22px rgba(20, 35, 64, 0.045);
+    }
+
+    .overview-card {
+      padding: 14px;
+    }
+
+    .overview-card span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .overview-card strong {
+      display: block;
+      margin-top: 8px;
+      font-size: 24px;
+      line-height: 1.15;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 760;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .filters {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .input,
+    .select {
+      height: 32px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .input {
+      width: 248px;
+      padding: 0 10px;
+    }
+
+    .select {
+      padding: 0 28px 0 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line-soft);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #f8fafd;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    td {
+      font-size: 13px;
+    }
+
+    tbody tr:hover {
+      background: #fbfdff;
+    }
+
+    .link-btn {
+      border: 0;
+      background: transparent;
+      color: var(--blue);
+      font-weight: 700;
+    }
+
+    .empty {
+      display: none;
+      padding: 38px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      background: rgba(18, 24, 38, 0.38);
+    }
+
+    .modal {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      z-index: 21;
+      display: none;
+      width: min(560px, 92vw);
+      transform: translate(-50%, -50%);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 24px 70px rgba(20, 35, 64, 0.28);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .modal-body {
+      padding: 20px;
+    }
+
+    .quote-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .quote {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--panel-soft);
+    }
+
+    .quote strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 20px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      padding: 14px 20px 20px;
+    }
+
+    .close {
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .show {
+      display: block;
+    }
+
+    @media (max-width: 1180px) {
+      .page-head {
+        grid-template-columns: minmax(0, 1fr) minmax(300px, 34%);
+      }
+
+      .overview-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 860px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        display: none;
+      }
+
+      .page-head {
+        grid-template-columns: 1fr;
+      }
+
+      .license-widget {
+        max-width: none;
+      }
+
+      .overview-grid,
+      .quote-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .toolbar,
+      .filters {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .input {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">ASM</span>云安全中心</div>
+      <div class="nav-title">攻击面管理</div>
+      <div class="nav-item active"><span class="nav-dot"></span>资产发现</div>
+      <div class="nav-item"><span class="nav-dot"></span>暴露面风险</div>
+      <div class="nav-item"><span class="nav-dot"></span>AI 分析任务</div>
+      <div class="nav-item"><span class="nav-dot"></span>用量与授权</div>
+      <div class="nav-title">运营配置</div>
+      <div class="nav-item"><span class="nav-dot"></span>扫描策略</div>
+      <div class="nav-item"><span class="nav-dot"></span>通知与工单</div>
+      <div class="nav-item"><span class="nav-dot"></span>报表中心</div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="crumb">云安全中心 / 攻击面管理 / 资产发现</div>
+        <div class="top-actions">
+          <button class="btn">导出资产</button>
+          <button class="btn primary">新建扫描</button>
+        </div>
+      </header>
+
+      <section class="content">
+        <div class="page-head">
+          <div>
+            <h1>攻击面资产发现</h1>
+            <div class="sub">统一发现公网 IP、域名、Web 应用、云存储、证书与第三方入口，帮助安全运营团队持续识别互联网暴露面。</div>
+            <div class="head-actions">
+              <button class="btn primary">开始资产发现</button>
+              <button class="btn">配置发现范围</button>
+              <span class="tag blue">最近同步：今日 14:20</span>
+            </div>
+          </div>
+
+          <aside id="licenseWidget" class="license-widget" aria-label="变更配置与用量">
+            <div class="license-head">
+              <div class="service-row">
+                <div class="service-meta">
+                  <span class="service-title">包年包月服务</span>
+                  <span class="service-pill">2026-06-22到期</span>
+                  <span class="service-pill">自动续费</span>
+                </div>
+                <span class="edition-badge">基础版</span>
+              </div>
+              <div class="config-row">
+                <button id="configTrigger" class="config-trigger" type="button" aria-expanded="false">变更配置</button>
+                <button class="renew-btn" type="button" data-open-upgrade>续费</button>
+              </div>
+              <div id="configMenu" class="config-menu" aria-label="变更配置菜单">
+                <button type="button" data-open-upgrade>立即升级</button>
+                <button type="button" data-open-downgrade>我要降配</button>
+              </div>
+            </div>
+            <div class="license-body">
+              <div class="license-main">
+                <div>
+                  <div class="license-label">计费资产总数/资产总数</div>
+                  <div class="license-count">
+                    <strong>2,260</strong>
+                    <em>/ 2,686</em>
+                    <span class="info-icon" data-tip="每个资产 License 默认包含 2000 credits AI 分析额度。">!</span>
+                    <span class="full-protect">
+                      <button class="switch" type="button" aria-label="全量防护已开启"></button>
+                      <span>全量防护</span>
+                      <span class="protect-tip">授权余额不足时，防护能力将持续生效，费用按照后付费结算。支持范围：资产防护额度、credits。</span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div class="widget-actions">
+                <button id="toggleTrend" class="collapse-btn" aria-expanded="false">
+                  <span>超额用量趋势</span><span class="chevron">⌄</span>
+                </button>
+              </div>
+
+              <div id="trendPanel" class="trend-panel">
+                <div class="trend-tabs" data-trend-tabs>
+                  <button class="active" data-metric="license">License</button>
+                  <button data-metric="credits">Credits</button>
+                </div>
+                <svg id="trendChart" class="chart" role="img" aria-label="每日超量使用折线图"></svg>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <div class="overview-grid">
+          <article class="overview-card">
+            <span>公网 IP</span>
+            <strong>824</strong>
+          </article>
+          <article class="overview-card">
+            <span>域名与证书</span>
+            <strong>526</strong>
+          </article>
+          <article class="overview-card">
+            <span>Web 应用</span>
+            <strong>438</strong>
+          </article>
+          <article class="overview-card">
+            <span>高危暴露面</span>
+            <strong style="color:var(--red)">73</strong>
+          </article>
+        </div>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">资产列表</h2>
+            <span class="tag amber">含授权状态提示</span>
+          </div>
+          <div class="toolbar">
+            <div class="filters">
+              <input id="searchInput" class="input" placeholder="搜索资产名称、类型或负责人">
+              <select id="statusFilter" class="select">
+                <option value="all">全部授权状态</option>
+                <option value="over">超量</option>
+                <option value="warning">接近上限</option>
+                <option value="normal">正常</option>
+              </select>
+            </div>
+            <button class="btn">批量纳入防护</button>
+          </div>
+          <div style="overflow-x:auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>资产分组</th>
+                  <th>发现资产</th>
+                  <th>已购 License</th>
+                  <th>未覆盖资产</th>
+                  <th>AI Credits 已用 / 额度</th>
+                  <th>授权状态</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="assetRows"></tbody>
+            </table>
+          </div>
+          <div id="emptyState" class="empty">没有匹配的资产授权记录</div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <div id="modalMask" class="modal-mask"></div>
+  <section id="upgradeModal" class="modal" aria-label="扩容申请">
+    <div class="modal-head">
+      <strong>扩容申请确认</strong>
+      <button class="close" data-close-upgrade>×</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin-top:0;color:var(--muted);line-height:1.6">系统根据当前超量资产、近 30 天增长趋势和 AI Credits 超额情况，推荐购买 500 个资产防护 License。</p>
+      <div class="quote-grid">
+        <div class="quote"><strong>500</strong><span>推荐扩容 License</span></div>
+        <div class="quote"><strong>1,000,000</strong><span>新增 AI Credits</span></div>
+        <div class="quote"><strong>74</strong><span>扩容后增长缓冲</span></div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" data-close-upgrade>取消</button>
+      <button class="btn primary">提交给商务审批</button>
+    </div>
+  </section>
+
+  <script>
+    const assetGroups = [
+      { name: "公网 IP 与端口", owner: "安全运营组", type: "云上暴露面", assets: 824, license: 710, credits: 1510000, quota: 1420000, status: "over" },
+      { name: "域名与证书", owner: "应用平台组", type: "互联网入口", assets: 526, license: 480, credits: 1046000, quota: 960000, status: "over" },
+      { name: "Web 应用", owner: "研发效能组", type: "应用资产", assets: 438, license: 420, credits: 830000, quota: 840000, status: "warning" },
+      { name: "云存储与对象桶", owner: "基础架构组", type: "数据暴露面", assets: 392, license: 350, credits: 764000, quota: 700000, status: "over" },
+      { name: "第三方 SaaS 入口", owner: "IT 管理组", type: "外部账号", assets: 286, license: 260, credits: 498000, quota: 520000, status: "warning" },
+      { name: "边缘节点与 CDN", owner: "网络平台组", type: "边缘资产", assets: 220, license: 250, credits: 190000, quota: 500000, status: "normal" }
+    ];
+
+    const trendData = {
+      license: [64, 70, 82, 94, 96, 108, 116, 128, 141, 152, 168, 174, 203, 220, 246, 251, 286, 318, 344, 389, 410, 462, 449, 426, 438, 447, 452, 440, 433, 426],
+      credits: [18, 22, 26, 31, 29, 36, 41, 48, 53, 58, 65, 72, 82, 94, 112, 126, 146, 158, 176, 190, 205, 224, 238, 251, 268, 284, 296, 305, 312, 318]
+    };
+
+    function formatNumber(num) {
+      return num.toLocaleString("zh-CN");
+    }
+
+    function renderRows() {
+      const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
+      const status = document.getElementById("statusFilter").value;
+      const rows = assetGroups.filter(item => {
+        const matchesKeyword = [item.name, item.owner, item.type].join(" ").toLowerCase().includes(keyword);
+        const matchesStatus = status === "all" || item.status === status;
+        return matchesKeyword && matchesStatus;
+      });
+
+      const statusMap = {
+        over: '<span class="tag red">已超量</span>',
+        warning: '<span class="tag amber">接近上限</span>',
+        normal: '<span class="tag green">正常</span>'
+      };
+
+      document.getElementById("assetRows").innerHTML = rows.map(item => {
+        const over = Math.max(item.assets - item.license, 0);
+        return `
+          <tr>
+            <td><strong>${item.name}</strong><br><span style="color:var(--muted)">${item.type} · ${item.owner}</span></td>
+            <td>${formatNumber(item.assets)}</td>
+            <td>${formatNumber(item.license)}</td>
+            <td>${over > 0 ? '<span style="color:var(--red);font-weight:750">+' + formatNumber(over) + '</span>' : '0'}</td>
+            <td>${formatNumber(item.credits)} / ${formatNumber(item.quota)}</td>
+            <td>${statusMap[item.status]}</td>
+            <td><button class="link-btn" data-open-upgrade>${over > 0 ? "加入扩容" : "查看"}</button></td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("emptyState").style.display = rows.length ? "none" : "block";
+      document.querySelectorAll("[data-open-upgrade]").forEach(btn => btn.addEventListener("click", openUpgrade));
+    }
+
+    function drawLineChart(metric = "license") {
+      const svg = document.getElementById("trendChart");
+      const data = trendData[metric];
+      const width = svg.clientWidth || 320;
+      const height = svg.clientHeight || 116;
+      const pad = { top: 12, right: 8, bottom: 24, left: 34 };
+      const innerW = width - pad.left - pad.right;
+      const innerH = height - pad.top - pad.bottom;
+      const max = Math.max(...data) * 1.18;
+      const pts = data.map((value, index) => ({
+        x: pad.left + index * innerW / (data.length - 1),
+        y: pad.top + innerH - innerH * value / max,
+        value
+      }));
+
+      let html = "";
+      for (let i = 0; i <= 3; i++) {
+        const y = pad.top + innerH - innerH * i / 3;
+        const label = Math.round(max * i / 3);
+        html += `<line x1="${pad.left}" y1="${y}" x2="${width - pad.right}" y2="${y}" stroke="#edf1f7"/>`;
+        html += `<text x="3" y="${y + 4}" fill="#647086" font-size="10">${metric === "credits" ? label + "k" : label}</text>`;
+      }
+
+      const line = pts.map(p => `${p.x},${p.y}`).join(" ");
+      const area = `${pad.left},${pad.top + innerH} ${line} ${width - pad.right},${pad.top + innerH}`;
+      html += `<polygon points="${area}" fill="${metric === "credits" ? "#fff0ed" : "#e8f1ff"}"/>`;
+      html += `<polyline points="${line}" fill="none" stroke="${metric === "credits" ? "#d92d20" : "#1769e0"}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+      pts.forEach((p, index) => {
+        html += `<circle cx="${p.x}" cy="${p.y}" r="3.4" fill="#fff" stroke="${metric === "credits" ? "#d92d20" : "#1769e0"}" stroke-width="2"/>`;
+        if (index === 0 || index === data.length - 1 || index % 5 === 4) {
+          html += `<text x="${p.x}" y="${height - 7}" text-anchor="middle" fill="#647086" font-size="10">D-${data.length - index - 1}</text>`;
+        }
+      });
+      svg.innerHTML = html;
+    }
+
+    function openUpgrade() {
+      closeConfigMenu();
+      document.getElementById("modalMask").classList.add("show");
+      document.getElementById("upgradeModal").classList.add("show");
+      document.querySelector("#upgradeModal .modal-head strong").textContent = "扩容申请确认";
+      document.querySelector("#upgradeModal .modal-body p").textContent = "系统根据当前超量资产、近 30 天增长趋势和 AI Credits 超额情况，推荐购买 500 个资产防护 License。";
+    }
+
+    function closeUpgrade() {
+      document.getElementById("modalMask").classList.remove("show");
+      document.getElementById("upgradeModal").classList.remove("show");
+    }
+
+    function closeConfigMenu() {
+      document.getElementById("configMenu").classList.remove("show");
+      document.getElementById("configTrigger").setAttribute("aria-expanded", "false");
+    }
+
+    function openDowngrade() {
+      closeConfigMenu();
+      document.getElementById("modalMask").classList.add("show");
+      document.getElementById("upgradeModal").classList.add("show");
+      document.querySelector("#upgradeModal .modal-head strong").textContent = "降配申请确认";
+      document.querySelector("#upgradeModal .modal-body p").textContent = "降配后可用计费资产总数将减少，已超出新规格的资产会进入超额用量。请确认目标规格后再提交审批。";
+    }
+
+    document.getElementById("toggleTrend").addEventListener("click", () => {
+      const widget = document.getElementById("licenseWidget");
+      const button = document.getElementById("toggleTrend");
+      const expanded = widget.classList.toggle("expanded");
+      button.setAttribute("aria-expanded", String(expanded));
+      button.querySelector("span").textContent = expanded ? "收起超额用量趋势" : "超额用量趋势";
+      if (expanded) drawLineChart(document.querySelector("[data-trend-tabs] button.active").dataset.metric);
+    });
+
+    document.querySelectorAll("[data-trend-tabs] button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-trend-tabs] button").forEach(item => item.classList.remove("active"));
+        btn.classList.add("active");
+        drawLineChart(btn.dataset.metric);
+      });
+    });
+
+    document.getElementById("configTrigger").addEventListener("click", event => {
+      event.stopPropagation();
+      const menu = document.getElementById("configMenu");
+      const isOpen = menu.classList.toggle("show");
+      document.getElementById("configTrigger").setAttribute("aria-expanded", String(isOpen));
+    });
+    document.getElementById("configMenu").addEventListener("click", event => event.stopPropagation());
+    document.querySelectorAll("[data-open-downgrade]").forEach(btn => btn.addEventListener("click", openDowngrade));
+    document.addEventListener("click", closeConfigMenu);
+    document.querySelectorAll("[data-open-upgrade]").forEach(btn => btn.addEventListener("click", openUpgrade));
+    document.querySelectorAll("[data-close-upgrade]").forEach(btn => btn.addEventListener("click", closeUpgrade));
+    document.getElementById("modalMask").addEventListener("click", closeUpgrade);
+    document.getElementById("searchInput").addEventListener("input", renderRows);
+    document.getElementById("statusFilter").addEventListener("change", renderRows);
+    window.addEventListener("resize", () => {
+      if (document.getElementById("licenseWidget").classList.contains("expanded")) {
+        drawLineChart(document.querySelector("[data-trend-tabs] button.active").dataset.metric);
+      }
+    });
+
+    renderRows();
+  </script>
+</body>
+</html>
